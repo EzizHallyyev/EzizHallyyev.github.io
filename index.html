@@ -103,6 +103,14 @@ footer h2{font-size:clamp(2.2rem,8vw,4.2rem);margin-bottom:1rem}footer p{max-wid
 footer .btn{--ink:#15112B}
 .tog{margin-top:1.8rem;display:flex;gap:1.2rem;flex-wrap:wrap}
 .tog button{background:none;border:0;color:#fff;font:inherit;font-size:.92rem;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:.2rem 0}
+.mailpop{position:fixed;left:50%;bottom:1.2rem;transform:translate(-50%,140%);z-index:50;width:min(92vw,26rem);background:#fff;color:#15112B;border:3px solid #15112B;border-radius:14px;box-shadow:6px 6px 0 #15112B;padding:1rem 1.1rem 1.1rem;transition:transform .25s ease;visibility:hidden}
+.mailpop.open{transform:translate(-50%,0);visibility:visible}
+.mailpop p{margin:0 0 .25rem;font:700 1.05rem var(--display)}
+.mailpop .addr{font:500 .95rem var(--mono);margin:0 0 .8rem;word-break:break-all}
+.mailpop .acts{display:flex;flex-wrap:wrap;gap:.5rem}
+.mailpop .acts a,.mailpop .acts button{font:600 .9rem var(--body);padding:.45rem .8rem;border:2.5px solid #15112B;border-radius:10px;background:#fff;color:#15112B;text-decoration:none;cursor:pointer}
+.mailpop .acts .pri{background:#3B3BFF;color:#fff}
+.mailpop .x{position:absolute;top:.4rem;right:.6rem;background:none;border:0;font:700 1.3rem var(--body);color:#15112B;cursor:pointer;line-height:1}
 </style>
 </head>
 <body>
@@ -183,6 +191,13 @@ footer .btn{--ink:#15112B}
   </div>
 </footer>
 
+<div class="mailpop" id="mailpop" role="dialog" aria-live="polite" aria-label="Contact Eziz">
+  <button class="x" type="button" id="mpx" aria-label="Close">×</button>
+  <p id="mpt">Email copied</p>
+  <div class="addr">zeehallyyev@gmail.com</div>
+  <div class="acts"><a class="pri" id="mpg" href="#" target="_blank" rel="noopener">Open in Gmail</a><a id="mpm" href="mailto:zeehallyyev@gmail.com">Open Mail app</a><button type="button" id="mpc">Copy again</button></div>
+</div>
+
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
@@ -238,6 +253,15 @@ $('snd').addEventListener('click',function(){
       g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.05,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.28);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.3)},240)}
   else{on=false;clearInterval(tm)}}catch(e){on=false}
   this.setAttribute('aria-pressed',on?'true':'false');this.textContent='Sound: '+(on?'on':'off')});
+var EM='zeehallyyev@gmail.com',pop=$('mailpop'),ptm;
+function copy(){try{if(navigator.clipboard&&window.isSecureContext){return navigator.clipboard.writeText(EM).then(function(){return true},function(){return false})}}catch(e){}
+  var t=document.createElement('textarea');t.value=EM;t.setAttribute('readonly','');t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}document.body.removeChild(t);return Promise.resolve(ok)}
+function openPop(sub){var q=sub?'&su='+encodeURIComponent(sub):'';$('mpg').href='https://mail.google.com/mail/?view=cm&fs=1&to='+EM+q;$('mpm').href='mailto:'+EM+(sub?'?subject='+encodeURIComponent(sub):'');
+  copy().then(function(ok){$('mpt').textContent=ok?'Email copied':'My email';});pop.classList.add('open');clearTimeout(ptm);ptm=setTimeout(function(){pop.classList.remove('open')},12000)}
+[].forEach.call(document.querySelectorAll('a[href^="mailto:"]:not(#mpm)'),function(a){a.addEventListener('click',function(e){e.preventDefault();openPop(a.href.indexOf('subject=')>-1?'Resume request':'')})});
+$('mpx').addEventListener('click',function(){pop.classList.remove('open')});
+$('mpc').addEventListener('click',function(){copy().then(function(ok){$('mpt').textContent=ok?'Email copied':'My email'})});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')pop.classList.remove('open')});
 var root=document.documentElement;
 $('theme').addEventListener('click',function(){var d=root.getAttribute('data-theme')==='dark'||(!root.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme: dark)').matches);root.setAttribute('data-theme',d?'light':'dark')});
 })();
